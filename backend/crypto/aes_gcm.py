@@ -5,7 +5,7 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from app.config import settings
-from app.modules.crypto.interface import CryptoEngine, EncryptedPayload
+from backend.crypto.interface import CryptoEngine, EncryptedPayload
 
 
 class AESGCMCrypto(CryptoEngine):
@@ -48,3 +48,4 @@ class AESGCMCrypto(CryptoEngine):
 
 
 crypto = AESGCMCrypto()
+

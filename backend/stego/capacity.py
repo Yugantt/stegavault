@@ -2,7 +2,7 @@
 
 from PIL import Image
 
-from app.modules.stego.payload import HEADER_SIZE
+from backend.stego.payload import HEADER_SIZE
 
 
 def image_capacity_bits(path: Path) -> int:
@@ -17,3 +17,4 @@ def image_capacity_bytes(path: Path) -> int:
     if total_bits < overhead_bits:
         return 0
     return (total_bits - overhead_bits) // 8
+

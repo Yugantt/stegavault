@@ -1,7 +1,7 @@
 ﻿import tempfile
 from pathlib import Path
 from pydub import AudioSegment
-from app.modules.stego.lsb_audio import LSBAudioEngine, MAGIC
+from backend.stego.lsb_audio import LSBAudioEngine, MAGIC
 
 class AudioStegoService:
     def __init__(self):
@@ -37,7 +37,7 @@ class AudioStegoService:
             payload = secret_bytes
             flags = 0
             if password:
-                from app.modules.crypto.aes_gcm import crypto
+                from backend.crypto.aes_gcm import crypto
                 payload = crypto.encrypt_blob(payload, password)
                 flags |= 0x01
 
@@ -88,11 +88,12 @@ class AudioStegoService:
             if encrypted:
                 if not password:
                     raise ValueError("Password required")
-                from app.modules.crypto.aes_gcm import crypto
+                from backend.crypto.aes_gcm import crypto
                 try:
                     body = crypto.decrypt_blob(body, password)
                 except Exception:
                     raise ValueError("Incorrect password or corrupted data")
 
             return {"secret": body, "encrypted": encrypted, "compressed": False}
+
 

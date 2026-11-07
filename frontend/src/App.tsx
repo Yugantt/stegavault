@@ -18,6 +18,7 @@ import Settings from './pages/Settings'
 import Admin from './pages/Admin'
 import ComingSoon from './pages/ComingSoon'
 import AudioHide from './pages/AudioHide'
+import VideoHide from './pages/VideoHide'
 import Preview3D from './pages/Preview3D'
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
@@ -84,12 +85,12 @@ function AppContent() {
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/stego/image" element={<ImageHide />} />
+            <Route path="/stego/audio" element={<AudioHide />} />
+            <Route path="/stego/video" element={<VideoHide />} />
             <Route path="/stego/extract" element={<ImageExtract />} />
             <Route path="/history" element={<History />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/help" element={<Help />} />
-            <Route path="/stego/audio" element={<AudioHide />} />
-            <Route path="/stego/video" element={<ComingSoon />} />
             <Route path="/stego/scan" element={<ComingSoon />} />
 
             <Route element={<AdminRoute />}>
@@ -112,4 +113,3 @@ export default function App() {
     </BrowserRouter>
   )
 }
-

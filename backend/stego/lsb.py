@@ -3,14 +3,14 @@
 import numpy as np
 from PIL import Image
 
-from app.modules.stego.base import StegoEngine
-from app.modules.stego.capacity import image_capacity_bits
-from app.modules.stego.exceptions import (
+from backend.stego.base import StegoEngine
+from backend.stego.capacity import image_capacity_bits
+from backend.stego.exceptions import (
     CapacityExceededError,
     CorruptedPayloadError,
     NoHiddenDataError,
 )
-from app.modules.stego.payload import HEADER_SIZE, MAGIC_SIZE, MAGIC, parse_header
+from backend.stego.payload import HEADER_SIZE, MAGIC_SIZE, MAGIC, parse_header
 
 
 class LSBEngine(StegoEngine):
@@ -66,3 +66,4 @@ class LSBEngine(StegoEngine):
             return 1.0
         except Exception:
             return 0.0
+

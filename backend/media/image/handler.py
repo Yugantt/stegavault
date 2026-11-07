@@ -3,9 +3,9 @@
 import numpy as np
 from PIL import Image
 
-from app.modules.media.base import MediaHandler
-from app.modules.media.image.preview import generate_preview
-from app.modules.media.image.validator import validate_image
+from backend.media.base import MediaHandler
+from backend.media.image.preview import generate_preview
+from backend.media.image.validator import validate_image
 
 
 class ImageHandler(MediaHandler):
@@ -29,3 +29,4 @@ class ImageHandler(MediaHandler):
 
 
 image_handler = ImageHandler()
+

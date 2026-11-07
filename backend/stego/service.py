@@ -1,10 +1,11 @@
 ﻿import zlib
 from pathlib import Path
 
-from app.modules.crypto import CryptoEngine
-from app.modules.stego import payload as p
-from app.modules.stego.base import StegoEngine
-from app.modules.stego.exceptions import (
+# FIXED IMPORTS
+from backend.crypto.interface import CryptoEngine
+from backend.stego import payload as p
+from backend.stego.base import StegoEngine
+from backend.stego.exceptions import (
     CapacityExceededError,
     PasswordRequiredError,
 )

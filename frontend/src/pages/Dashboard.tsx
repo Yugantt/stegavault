@@ -91,7 +91,7 @@ export default function Dashboard() {
       )}
 
       {/* 1. WELCOME HERO */}
-      <section className="relative rounded-3xl bg-[#131920] border border-slate-800 overflow-hidden min-h-[220px] flex items-center justify-between p-8 md:p-12">
+      <section className="relative rounded-2xl bg-[#131920] border border-slate-800 overflow-hidden min-h-[220px] flex items-center justify-between p-8 md:p-12">
         <div className="absolute inset-0 bg-gradient-to-r from-[#10B981]/5 to-transparent pointer-events-none" />
         <div className="relative z-10 max-w-xl">
           <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
@@ -128,7 +128,7 @@ export default function Dashboard() {
             { title: 'Image Studio', desc: 'Hide in PNG/JPG', icon: ImageIcon, to: '/stego/image', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
             { title: 'Audio Studio', desc: 'Hide in WAV/MP3', icon: Music, to: '/stego/audio', color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
             { title: 'Video Studio', desc: 'Hide in MP4/AVI', icon: Video, to: '/stego/video', color: 'text-purple-400', bg: 'bg-purple-500/10' },
-            { title: 'Cross Media', desc: 'Hide Any → Any', icon: Globe, to: '/stego/scan', color: 'text-amber-400', bg: 'bg-amber-500/10' },
+            { title: 'Cross Media', desc: 'Hide Any → Any', icon: Globe, to: '/stego/cross', color: 'text-amber-400', bg: 'bg-amber-500/10' },
           ].map((studio) => (
             <Link key={studio.title} to={studio.to} className="group p-6 rounded-2xl bg-[#131920] border border-slate-800 hover:border-[#10B981]/50 transition-all duration-300">
               <div className={`w-12 h-12 rounded-xl ${studio.bg} ${studio.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -145,7 +145,7 @@ export default function Dashboard() {
       </section>
 
       {/* 3. SECRET TRANSMISSION (STYLISH REDESIGN) */}
-      <section className="rounded-3xl bg-[#0B0F14] border border-slate-800/80 p-8 md:p-12 relative overflow-hidden">
+      <section className="rounded-2xl bg-[#0B0F14] border border-slate-800/80 p-8 md:p-12 relative overflow-hidden">
         {/* Ambient Background Elements */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.08),transparent_50%)] pointer-events-none" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
@@ -176,14 +176,15 @@ export default function Dashboard() {
           <motion.div 
             whileHover={{ y: -5, scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="w-full lg:w-72 p-8 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-md text-center relative group overflow-hidden shadow-2xl"
+            className="w-full lg:w-72 p-8 rounded-2xl bg-white/[0.02] border border-white/10 backdrop-blur-md text-center relative group overflow-hidden shadow-2xl"
           >
             <div className="absolute inset-0 bg-gradient-to-b from-[#10B981]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-slate-900 border border-slate-700/50 flex items-center justify-center text-slate-300 group-hover:text-[#10B981] group-hover:border-[#10B981]/50 transition-all duration-300 shadow-inner">
+            <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-slate-900 border border-slate-700/50 flex items-center justify-center text-slate-300 group-hover:text-[#10B981] group-hover:border-[#10B981]/50 transition-all duration-300 shadow-inner">
               <ImageIcon size={28} strokeWidth={1.5} />
             </div>
-            <h4 className="text-base font-bold text-white relative z-10">Carrier File</h4>
-            <p className="text-[11px] text-slate-500 mt-2 font-mono relative z-10 bg-slate-900/50 inline-block px-2 py-1 rounded-md border border-slate-800">image.png</p>
+            {/* 👇 Changed h4 to h3 for accessibility */}
+            <h3 className="text-base font-bold text-white relative z-10">Carrier File</h3>
+            <p className="text-xs text-slate-500 mt-2 font-mono relative z-10 bg-slate-900/50 inline-block px-2 py-1 rounded-md border border-slate-800">image.png</p>
           </motion.div>
 
           {/* ANIMATED PIPELINE */}
@@ -199,7 +200,7 @@ export default function Dashboard() {
             </div>
 
             {/* Central Processor Node */}
-            <div className="relative z-10 flex flex-col items-center gap-4 bg-[#0B0F14] px-4 py-2 rounded-2xl border border-slate-800/50">
+            <div className="relative z-10 flex flex-col items-center gap-4 bg-[#0B0F14] px-4 py-2 rounded-xl border border-slate-800/50">
                <div className="flex items-center gap-2">
                   {['ENCRYPT', 'EMBED', 'TRANSMIT'].map((step, i) => (
                     <div key={step} className="flex items-center gap-2">
@@ -208,7 +209,7 @@ export default function Dashboard() {
                           boxShadow: ['0px 0px 0px rgba(16,185,129,0)', '0px 0px 10px rgba(16,185,129,0.2)', '0px 0px 0px rgba(16,185,129,0)'] 
                         }} 
                         transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
-                        className="px-3 py-1.5 rounded-lg bg-[#10B981]/5 border border-[#10B981]/20 text-[9px] font-mono font-bold tracking-widest text-[#10B981] uppercase"
+                        className="px-3 py-1.5 rounded-lg bg-[#10B981]/5 border border-[#10B981]/20 text-[11px] font-mono font-bold tracking-widest text-[#10B981] uppercase"
                       >
                         {step}
                       </motion.div>
@@ -223,16 +224,17 @@ export default function Dashboard() {
           <motion.div 
             whileHover={{ y: -5, scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="w-full lg:w-72 p-8 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-md text-center relative group overflow-hidden shadow-2xl"
+            className="w-full lg:w-72 p-8 rounded-2xl bg-white/[0.02] border border-white/10 backdrop-blur-md text-center relative group overflow-hidden shadow-2xl"
           >
             <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-slate-900 border border-slate-700/50 flex items-center justify-center text-slate-300 group-hover:text-cyan-400 group-hover:border-cyan-400/50 transition-all duration-300 shadow-inner">
+            <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-slate-900 border border-slate-700/50 flex items-center justify-center text-slate-300 group-hover:text-cyan-400 group-hover:border-cyan-400/50 transition-all duration-300 shadow-inner">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><circle cx="12" cy="16" r="1" />
               </svg>
             </div>
-            <h4 className="text-base font-bold text-white relative z-10">Secret Payload</h4>
-            <p className="text-[11px] text-slate-500 mt-2 font-mono relative z-10 bg-slate-900/50 inline-block px-2 py-1 rounded-md border border-slate-800">hidden_text.txt</p>
+            {/* 👇 Changed h4 to h3 for accessibility */}
+            <h3 className="text-base font-bold text-white relative z-10">Secret Payload</h3>
+            <p className="text-xs text-slate-500 mt-2 font-mono relative z-10 bg-slate-900/50 inline-block px-2 py-1 rounded-md border border-slate-800">hidden_text.txt</p>
           </motion.div>
 
         </div>
@@ -260,9 +262,9 @@ export default function Dashboard() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { title: 'Image Scanner', icon: ImageIcon, to: '/stego/extract' },
-            { title: 'Audio Scanner', icon: Music, to: '/stego/extract' },
-            { title: 'Video Scanner', icon: Video, to: '/stego/extract' }, 
+            { title: 'Image Scanner', icon: ImageIcon, to: '/stego/extract/image' },
+            { title: 'Audio Scanner', icon: Music, to: '/stego/extract/audio' },
+            { title: 'Video Scanner', icon: Video, to: '/stego/extract/video' },
           ].map((scan) => (
             <Link key={scan.title} to={scan.to} className="group relative p-6 rounded-2xl bg-[#131920] border border-slate-800 overflow-hidden hover:border-[#10B981]/50 transition-colors">
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#10B981]/10 to-transparent h-[200%] -top-full animate-[scan_3s_ease-in-out_infinite] pointer-events-none" />
@@ -292,17 +294,18 @@ export default function Dashboard() {
               <div className="text-xs text-slate-500 py-4">No recent operations found.</div>
             ) : (
               recent.map(item => (
-                <div key={item.id} className="flex items-center justify-between p-3 rounded-lg bg-[#0B0F14] border border-slate-800/50">
+                <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-[#0B0F14] border border-slate-800/50">
                   <div className="flex items-center gap-3">
-                    <div className={`p-1.5 rounded-md ${item.action === 'hide' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-cyan-500/10 text-cyan-400'}`}>
+                    <div className={`p-1.5 rounded-lg ${item.action === 'hide' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-cyan-500/10 text-cyan-400'}`}>
                       {item.action === 'hide' ? <Lock size={14} /> : <Search size={14} />}
                     </div>
                     <div>
                       <p className="text-xs font-bold text-white">{item.filename}</p>
-                      <p className="text-[10px] text-slate-500 font-mono">{new Date(item.created_at).toLocaleString()}</p>
+                      {/* 👇 Changed text-[10px] to text-xs for readability */}
+                      <p className="text-xs text-slate-500 font-mono">{new Date(item.created_at).toLocaleString()}</p>
                     </div>
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${item.status === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>{item.status.toUpperCase()}</span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded ${item.status === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>{item.status.toUpperCase()}</span>
                 </div>
               ))
             )}
@@ -332,24 +335,25 @@ export default function Dashboard() {
           <div className="p-3 rounded-xl bg-[#10B981]/10 text-[#10B981]"><Calculator size={24} /></div>
           <div className="flex-1">
             <h3 className="text-base font-bold text-white">Payload Capacity Calculator</h3>
-            <p className="text-xs text-slate-400 mt-1 mb-3">Estimate how much secret data your file can hold.</p>
-            <button type="button" onClick={() => setIsCalcOpen(true)} className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Open Calculator</button>
+            <p className="text-sm text-slate-400 mt-1 mb-3">Estimate how much secret data your file can hold.</p>
+            {/* 👇 Added border to match other buttons */}
+            <button type="button" onClick={() => setIsCalcOpen(true)} className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Open Calculator</button>
           </div>
         </div>
 
         <div className="p-6 rounded-2xl bg-[#131920] border border-slate-800">
           <h3 className="text-base font-bold text-white mb-4">Quick Commands</h3>
           <div className="grid grid-cols-2 gap-2">
-            <Link to="/stego/image" className="p-3 rounded-lg bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><Lock size={12} className="text-[#10B981]"/> Hide</Link>
-            <Link to="/stego/extract" className="p-3 rounded-lg bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><Search size={12} className="text-[#10B981]"/> Extract</Link>
-            <Link to="/stego/scan" className="p-3 rounded-lg bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><ScanLine size={12} className="text-[#10B981]"/> Scan</Link>
-            <button type="button" disabled className="p-3 rounded-lg bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2 opacity-50 cursor-not-allowed"><FileText size={12}/> Verify</button>
+            <Link to="/stego/image" className="p-3 rounded-xl bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><Lock size={12} className="text-[#10B981]"/> Hide</Link>
+            <Link to="/stego/extract" className="p-3 rounded-xl bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><Search size={12} className="text-[#10B981]"/> Extract</Link>
+            <Link to="/stego/scan" className="p-3 rounded-xl bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2"><ScanLine size={12} className="text-[#10B981]"/> Scan</Link>
+            <button type="button" disabled className="p-3 rounded-xl bg-[#0B0F14] border border-slate-800 text-xs font-bold text-white hover:border-[#10B981]/50 transition-colors flex items-center gap-2 opacity-50 cursor-not-allowed"><FileText size={12}/> Verify</button>
           </div>
         </div>
       </div>
 
       {/* 7. STEGO ANALYTICS */}
-      <section className="rounded-3xl bg-[#131920] border border-slate-800 p-8">
+      <section className="rounded-2xl bg-[#131920] border border-slate-800 p-8">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-xl font-bold text-white">Stego Analytics</h2>
           <button type="button" disabled className="text-xs font-bold text-[#10B981] flex items-center gap-1 opacity-50 cursor-not-allowed">View Full Analytics <ArrowRight size={14} /></button>
@@ -363,7 +367,7 @@ export default function Dashboard() {
             { label: 'Success Rate', val: successRate },
           ].map((item) => (
             <div key={item.label} className="p-4 rounded-xl bg-[#0B0F14] border border-slate-800 text-center">
-              <p className="text-[10px] text-slate-400 uppercase tracking-wider">{item.label}</p>
+              <p className="text-xs text-slate-400 uppercase tracking-wider">{item.label}</p>
               <p className="text-2xl font-bold text-white mt-1">{item.val}</p>
             </div>
           ))}
@@ -376,22 +380,16 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-        <div className="flex justify-between text-[10px] text-slate-500 mt-2 font-mono px-2">
-          <span>Mon</span>
-          <span>Tue</span>
-          <span>Wed</span>
-          <span>Thu</span>
-          <span>Fri</span>
-          <span>Sat</span>
-          <span>Sun</span>
+        <div className="flex justify-between text-xs text-slate-500 mt-2 font-mono px-2">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
         </div>
       </section>
 
       {/* 8. HELP & SUPPORT */}
-      <section className="rounded-3xl bg-[#131920] border border-slate-800 p-8">
+      <section className="rounded-2xl bg-[#131920] border border-slate-800 p-8">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold text-white">We're here to help.</h2>
-          <p className="text-slate-400 text-sm mt-1">Facing an issue? Let us know and we'll help you out.</p>
+          <p className="text-sm text-slate-400 mt-1">Facing an issue? Let us know and we'll help you out.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -399,21 +397,21 @@ export default function Dashboard() {
             <MessageSquare size={20} className="text-[#10B981] mb-3" />
             <h3 className="text-sm font-bold text-white mb-2">Report an Issue</h3>
             <p className="text-xs text-slate-400 mb-4">Bugs, technical problems, or feature requests.</p>
-            <Link to="/help" className="w-full flex items-center justify-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Submit Report</Link>
+            <Link to="/help" className="w-full flex items-center justify-center py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Submit Report</Link>
           </div>
 
           <div className="p-5 rounded-2xl bg-[#0B0F14] border border-slate-800">
             <LifeBuoy size={20} className="text-cyan-400 mb-3" />
             <h3 className="text-sm font-bold text-white mb-2">Contact Support</h3>
             <p className="text-xs text-slate-400 mb-4">Direct email support for critical issues.</p>
-            <a href="mailto:support@stegavault.io" className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"><Send size={12} /> Email Support</a>
+            <a href="mailto:support@stegavault.io" className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"><Send size={12} /> Email Support</a>
           </div>
 
           <div className="p-5 rounded-2xl bg-[#0B0F14] border border-slate-800">
             <FileText size={20} className="text-purple-400 mb-3" />
             <h3 className="text-sm font-bold text-white mb-2">Help Center & FAQs</h3>
             <p className="text-xs text-slate-400 mb-4">Guides, usage instructions, and troubleshooting.</p>
-            <Link to="/help" className="w-full flex items-center justify-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Open Knowledge Base</Link>
+            <Link to="/help" className="w-full flex items-center justify-center py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Open Knowledge Base</Link>
           </div>
         </div>
       </section>

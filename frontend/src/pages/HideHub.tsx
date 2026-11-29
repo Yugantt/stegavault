@@ -6,7 +6,7 @@ const OPERATIONS = [
   { id: 'image', title: 'Image Hide', desc: 'Hide data in PNG, JPG, BMP', icon: ImageIcon, to: '/stego/image', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
   { id: 'audio', title: 'Audio Hide', desc: 'Hide data in WAV, MP3', icon: Music, to: '/stego/audio', color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
   { id: 'video', title: 'Video Hide', desc: 'Hide data in MP4, AVI', icon: Video, to: '/stego/video', color: 'text-purple-400', bg: 'bg-purple-500/10' },
-  { id: 'cross', title: 'Cross Media', desc: 'Hide Any to Any', icon: Globe, to: '/stego/scan', color: 'text-amber-400', bg: 'bg-amber-500/10' },
+  { id: 'cross', title: 'Cross Media', desc: 'Hide Any to Any', icon: Globe, to: '/stego/cross', color: 'text-amber-400', bg: 'bg-amber-500/10' },
 ] as const
 
 export default function HideHub() {

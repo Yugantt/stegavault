@@ -28,11 +28,7 @@ export function TopNav() {
   const userMenuRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
 
-  // FIX 1: Removed the useEffect that called setState directly.
-  // Instead, we close the menus on click (see NavLinks below).
-
   useEffect(() => {
-    // FIX 2: Safely get the env variable without using 'any'
     const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env
     const base = env?.VITE_API_URL ?? 'http://127.0.0.1:8618'
     
@@ -65,7 +61,6 @@ export function TopNav() {
     navigate('/login')
   }
 
-  // Helper to close all menus when a link is clicked
   const closeMenus = () => {
     setMobileOpen(false)
     setUserMenuOpen(false)

@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import logging
 import tempfile
 from contextlib import suppress
@@ -78,10 +78,25 @@ async def capacity(cover: UploadFile = File(...), _: User = Depends(get_current_
     return {"max_payload_bytes": max_bytes}
 
 @router.post("/hide")
-async def hide(cover: UploadFile = File(...), secret: str = Form(...), password: str | None = Form(None), current: User = Depends(get_current_user), service: StegoService = Depends(get_stego_service), db: AsyncSession = Depends(get_db)):
+async def hide(
+    cover: UploadFile = File(...),
+    secret: str = Form(None),
+    secret_image: UploadFile = File(None),
+    password: str = Form(None),
+    current: User = Depends(get_current_user),
+    service: StegoService = Depends(get_stego_service),
+    db: AsyncSession = Depends(get_db),
+):
     filename = cover.filename or "cover.png"
     stem = Path(filename).stem
-    secret_bytes = secret.encode("utf-8")
+    
+    if secret_image:
+        secret_bytes = await secret_image.read()
+    elif secret:
+        secret_bytes = secret.encode("utf-8")
+    else:
+        raise HTTPException(status_code=400, detail="Secret text or image is required")
+
     try:
         with tempfile.TemporaryDirectory() as tmp:
             cover_path = Path(tmp) / "cover.png"
@@ -93,14 +108,25 @@ async def hide(cover: UploadFile = File(...), secret: str = Form(...), password:
     except Exception as e:
         await log_operation(db, user_id=current.id, module="image", action="hide", filename=filename, status="failed")
         raise e
+        
     out_name = f"{stem}_veiled.png"
     await log_operation(db, user_id=current.id, module="image", action="hide", filename=filename, output_filename=out_name, message_length=len(secret_bytes), file_size=len(stego_bytes))
-    return Response(content=stego_bytes, media_type="image/png", headers={"Content-Disposition": f'attachment; filename="{out_name}"', "X-StegaVault-Encrypted": str(result["encrypted"]).lower(), "X-StegaVault-Payload-Bytes": str(result["payload_bytes"])})
+    
+    return Response(
+        content=stego_bytes, 
+        media_type="image/png", 
+        headers={
+            "Content-Disposition": f'attachment; filename="{out_name}"', 
+            "X-StegaVault-Encrypted": str(result["encrypted"]).lower(), 
+            "X-StegaVault-Payload-Bytes": str(result["payload_bytes"])
+        }
+    )
 
 @router.post("/extract")
-async def extract(stego: UploadFile = File(...), password: str | None = Form(None), current: User = Depends(get_current_user), service: StegoService = Depends(get_stego_service), db: AsyncSession = Depends(get_db)):
+async def extract(stego: UploadFile = File(...), password: str = Form(None), current: User = Depends(get_current_user), service: StegoService = Depends(get_stego_service), db: AsyncSession = Depends(get_db)):
     filename = stego.filename or "stego.png"
     file_bytes = await stego.read()
+    
     try:
         with tempfile.TemporaryDirectory() as tmp:
             stego_path = Path(tmp) / "stego.png"
@@ -110,8 +136,18 @@ async def extract(stego: UploadFile = File(...), password: str | None = Form(Non
     except Exception as e:
         await log_operation(db, user_id=current.id, module="image", action="extract", filename=filename, file_size=len(file_bytes), status="failed")
         raise e
+        
     await log_operation(db, user_id=current.id, module="image", action="extract", filename=filename, message_length=len(result["secret"]), file_size=len(file_bytes))
-    return {"secret": result["secret"].decode("utf-8", errors="replace"), "encrypted": result["encrypted"], "compressed": result["compressed"], "bytes": len(result["secret"])}
+    
+    body = result["secret"]
+    
+    # Try to decode as text. If it fails, it's an image/binary file.
+    try:
+        secret_text = body.decode("utf-8")
+        return {"secret": secret_text, "encrypted": result["encrypted"], "compressed": result["compressed"], "bytes": len(body)}
+    except UnicodeDecodeError:
+        # Return raw file if it can't be decoded as text
+        return Response(content=body, media_type="application/octet-stream")
 
 
 # ============================================================
@@ -306,8 +342,6 @@ async def hide_video(
             file_size=len(stego_bytes),
         )
     except Exception:
-        # The stego file was produced successfully; do not fail the request
-        # because the audit row could not be written.
         logger.exception("Failed to record video hide history for %s", filename)
 
     return Response(

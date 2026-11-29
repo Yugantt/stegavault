@@ -13,13 +13,18 @@ import TwoFactor from './pages/TwoFactor'
 import Dashboard from './pages/Dashboard'
 import HideHub from './pages/HideHub'
 import ImageHide from './pages/ImageHide'
+import AudioHide from './pages/AudioHide'
+import VideoHide from './pages/VideoHide'
+import CrossMedia from './pages/CrossMedia'
+import ExtractHub from './pages/ExtractHub'
 import ImageExtract from './pages/ImageExtract'
+import AudioExtract from './pages/AudioExtract'
+import VideoExtract from './pages/VideoExtract'
+import CrossMediaExtract from './pages/CrossMediaExtract'
 import History from './pages/History'
 import Settings from './pages/Settings'
 import Admin from './pages/Admin'
 import ComingSoon from './pages/ComingSoon'
-import AudioHide from './pages/AudioHide'
-import VideoHide from './pages/VideoHide'
 const Preview3D = lazy(() => import('./pages/Preview3D'))
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
@@ -99,11 +104,21 @@ function AppContent() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            
+            {/* HIDE ROUTES */}
             <Route path="/stego/hide" element={<HideHub />} />
             <Route path="/stego/image" element={<ImageHide />} />
             <Route path="/stego/audio" element={<AudioHide />} />
             <Route path="/stego/video" element={<VideoHide />} />
-            <Route path="/stego/extract" element={<ImageExtract />} />
+            <Route path="/stego/cross" element={<CrossMedia />} />
+
+            {/* EXTRACT ROUTES */}
+            <Route path="/stego/extract" element={<ExtractHub />} />
+            <Route path="/stego/extract/image" element={<ImageExtract />} />
+            <Route path="/stego/extract/audio" element={<AudioExtract />} />
+            <Route path="/stego/extract/video" element={<VideoExtract />} />
+            <Route path="/stego/extract/cross" element={<CrossMediaExtract />} />
+
             <Route path="/history" element={<History />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/help" element={<Help />} />

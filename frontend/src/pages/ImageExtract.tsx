@@ -1,22 +1,21 @@
 ﻿import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Upload, CheckCircle2, AlertCircle,
   Eye, EyeOff, Download, RefreshCw, X,
-  FileSearch, KeyRound, FileText, Image as ImageIcon, Music, Video,
-  ShieldCheck, Copy, Check
+  KeyRound, FileText, Image as ImageIcon, ShieldCheck, Copy, Check, ArrowLeft
 } from 'lucide-react'
 import { api, getApiErrorMessage } from '../lib/api'
 import Loader from '../components/Loader'
 
-type ExtractMode = 'image' | 'audio' | 'video'
 type ExtractedResult =
   | { type: 'text'; content: string }
   | { type: 'image'; url: string; filename: string }
   | null
 
 export default function ImageExtract() {
-  const [mode, setMode] = useState<ExtractMode>('image')
+  const navigate = useNavigate()
   
   const [stegoFile, setStegoFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -26,8 +25,8 @@ export default function ImageExtract() {
   const [showPassword, setShowPassword] = useState(false)
 
   const [loading, setLoading] = useState(false)
-  const [loaderTitle, setLoaderTitle] = useState('Decoding Secret...')
-  const [loaderSubtitle, setLoaderSubtitle] = useState('Extracting payload')
+  const [loaderTitle, setLoaderTitle] = useState('Decoding Image...')
+  const [loaderSubtitle, setLoaderSubtitle] = useState('Extracting hidden payload')
 
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ExtractedResult>(null)
@@ -54,26 +53,15 @@ export default function ImageExtract() {
     }
   }, [])
 
-  const handleModeChange = (newMode: ExtractMode) => {
-    if (mode === newMode) return
-    setMode(newMode)
-    setStegoFile(null)
-    setPreview(null)
-    setResult(null)
-    setError(null)
-  }
-
   const handleFileUpload = (file: File) => {
-    const expectedPrefix = mode === 'image' ? 'image/' : mode === 'audio' ? 'audio/' : 'video/'
-    if (file.type && !file.type.startsWith(expectedPrefix)) {
-      setError(`Please upload a valid ${mode} file.`)
+    if (file.type && !file.type.startsWith('image/')) {
+      setError('Please upload a valid image file.')
       return
     }
     setError(null)
     setResult(null)
     setStegoFile(file)
-    if (mode === 'image') setPreview(URL.createObjectURL(file))
-    else setPreview(null)
+    setPreview(URL.createObjectURL(file))
   }
 
   const handleExtract = async () => {
@@ -88,46 +76,25 @@ export default function ImageExtract() {
 
     setError(null)
     setResult(null)
-    setLoaderTitle(`Decoding ${mode}...`)
+    setLoaderTitle('Decoding Image...')
     setLoaderSubtitle(usePassword ? 'Decrypting with password' : 'Extracting hidden payload')
     setLoading(true)
 
     try {
       const formData = new FormData()
+      formData.append('stego', stegoFile)
+      if (usePassword && password) formData.append('password', password)
       
-      if (mode === 'image') {
-        formData.append('stego', stegoFile)
-        if (usePassword && password) formData.append('password', password)
-        
-        const res = await api.post('/stego/extract', formData, { responseType: 'blob' })
-        const contentType = (res.headers['content-type'] || '').toString().toLowerCase()
+      const res = await api.post('/stego/extract', formData, { responseType: 'blob' })
+      const contentType = (res.headers['content-type'] || '').toString().toLowerCase()
 
-        if (contentType.includes('application/json')) {
-          const text = await (res.data as Blob).text()
-          const data = JSON.parse(text)
-          setResult({ type: 'text', content: String(data.secret ?? data.message ?? '') })
-        } else {
-          const blob = new Blob([res.data], { type: contentType || 'image/png' })
-          setResult({ type: 'image', url: URL.createObjectURL(blob), filename: `extracted_image_${Date.now()}.png` })
-        }
+      if (contentType.includes('application/json')) {
+        const text = await (res.data as Blob).text()
+        const data = JSON.parse(text)
+        setResult({ type: 'text', content: String(data.secret ?? data.message ?? '') })
       } else {
-        // AUDIO or VIDEO EXTRACT
-        formData.append('stego_file', stegoFile)
-        if (usePassword && password) formData.append('password', password)
-        
-        const endpoint = mode === 'audio' ? '/stego/extract/audio' : '/stego/extract/video'
-        const res = await api.post(endpoint, formData, { responseType: 'blob' })
-        
-        const contentType = (res.headers['content-type'] || '').toString().toLowerCase()
-
-        if (contentType.includes('application/json')) {
-          const text = await (res.data as Blob).text()
-          const data = JSON.parse(text)
-          setResult({ type: 'text', content: String(data.secret ?? '') })
-        } else {
-          const blob = new Blob([res.data], { type: contentType || 'image/png' })
-          setResult({ type: 'image', url: URL.createObjectURL(blob), filename: `extracted_${mode}_image_${Date.now()}.png` })
-        }
+        const blob = new Blob([res.data], { type: contentType || 'image/png' })
+        setResult({ type: 'image', url: URL.createObjectURL(blob), filename: `extracted_image_${Date.now()}.png` })
       }
     } catch (err) {
       setError(getApiErrorMessage(err, 'Extraction failed. Wrong password or corrupted file.'))
@@ -159,31 +126,9 @@ export default function ImageExtract() {
     <div className="max-w-[1200px] mx-auto space-y-6 pb-20 selection:bg-emerald-500 selection:text-black">
       <Loader show={loading} title={loaderTitle} subtitle={loaderSubtitle} />
 
-      <div className="rounded-2xl bg-[#131920] border border-slate-800 p-6 md:p-8 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-[10px] font-mono uppercase tracking-wider">
-              Extract Secret
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white">
-            Reveal What's <span className="text-[#10B981]">Hidden Inside.</span>
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">Upload a stego file to extract the concealed payload.</p>
-        </div>
-        <FileSearch size={48} className="text-emerald-500/20 hidden md:block" />
-      </div>
-
-      <div className="flex p-1 bg-[#131920] border border-slate-800 rounded-xl max-w-sm">
-        <button type="button" onClick={() => handleModeChange('image')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-colors ${mode === 'image' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}>
-          <ImageIcon size={14} /> Image
-        </button>
-        <button type="button" onClick={() => handleModeChange('audio')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-colors ${mode === 'audio' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}>
-          <Music size={14} /> Audio
-        </button>
-        <button type="button" onClick={() => handleModeChange('video')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-colors ${mode === 'video' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}>
-          <Video size={14} /> Video
-        </button>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-extrabold text-white">Extract from <span className="text-[#10B981]">Image</span></h1>
+        <button onClick={() => navigate('/stego/extract')} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 flex items-center gap-1"><ArrowLeft size={12} /> Back to Hub</button>
       </div>
 
       {error && (
@@ -235,7 +180,7 @@ export default function ImageExtract() {
         ) : (
           <motion.div key="input" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div className="rounded-2xl bg-[#131920] border border-slate-800 p-5 space-y-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-1.5"><Upload size={14} className="text-[#10B981]" /> Upload Stego {mode.charAt(0).toUpperCase() + mode.slice(1)}</h3>
+              <h3 className="text-sm font-bold text-white flex items-center gap-1.5"><Upload size={14} className="text-[#10B981]" /> Upload Stego Image</h3>
 
               {!stegoFile ? (
                 <div
@@ -244,19 +189,15 @@ export default function ImageExtract() {
                   onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]) }}
                   className="border-2 border-dashed border-slate-700 bg-[#0B0F14] rounded-xl p-8 text-center cursor-pointer hover:border-[#10B981]/50 transition-all h-[200px] flex flex-col items-center justify-center"
                 >
-                  <input id="stego-in" type="file" accept={mode === 'image' ? 'image/*' : mode === 'audio' ? 'audio/wav, audio/mp3, audio/mpeg' : 'video/mp4, video/x-msvideo'} className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFileUpload(e.target.files[0]) }} />
-                  {mode === 'image' ? <Upload size={32} className="text-[#10B981] mb-3" /> : mode === 'audio' ? <Music size={32} className="text-[#10B981] mb-3" /> : <Video size={32} className="text-[#10B981] mb-3" />}
-                  <p className="text-sm font-bold text-white">Drop your {mode} file here</p>
+                  <input id="stego-in" type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFileUpload(e.target.files[0]) }} />
+                  <Upload size={32} className="text-[#10B981] mb-3" />
+                  <p className="text-sm font-bold text-white">Drop your image file here</p>
                   <p className="text-xs text-slate-500 mt-1">or click to browse</p>
                 </div>
               ) : (
                 <div className="p-4 rounded-xl bg-[#0B0F14] border border-[#10B981]/50 flex items-center gap-4">
-                  {mode === 'image' && preview ? (
+                  {preview && (
                     <img src={preview} alt="preview" className="w-16 h-16 object-cover rounded-lg border border-slate-700" />
-                  ) : (
-                    <div className="w-16 h-16 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                      {mode === 'audio' ? <Music size={24} /> : <Video size={24} />}
-                    </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-[#10B981] shrink-0" /><p className="text-sm font-bold text-white truncate">{stegoFile.name}</p></div>
@@ -288,7 +229,7 @@ export default function ImageExtract() {
             </div>
 
             <button type="button" onClick={handleExtract} disabled={!stegoFile || loading} className="w-full py-4 rounded-xl bg-[#10B981] text-black font-extrabold text-base hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(16,185,129,0.3)] flex items-center justify-center gap-2">
-              {loading ? <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" /> : <><ShieldCheck size={18} /> EXTRACT HIDDEN SECRET</>}
+              {loading ? <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" /> : <><ShieldCheck size={18} /> EXTRACT HIDDEN IMAGE</>}
             </button>
           </motion.div>
         )}

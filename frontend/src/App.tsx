@@ -1,9 +1,9 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import AdminRoute from './components/layout/AdminRoute'
 import AppLayout from './components/layout/AppLayout'
-import CinematicIntro from './components/CinematicIntro'
+const CinematicIntro = lazy(() => import('./components/CinematicIntro'))
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -11,6 +11,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import VerifyOTP from './pages/VerifyOTP'
 import TwoFactor from './pages/TwoFactor'
 import Dashboard from './pages/Dashboard'
+import HideHub from './pages/HideHub'
 import ImageHide from './pages/ImageHide'
 import ImageExtract from './pages/ImageExtract'
 import History from './pages/History'
@@ -19,13 +20,16 @@ import Admin from './pages/Admin'
 import ComingSoon from './pages/ComingSoon'
 import AudioHide from './pages/AudioHide'
 import VideoHide from './pages/VideoHide'
-import Preview3D from './pages/Preview3D'
+const Preview3D = lazy(() => import('./pages/Preview3D'))
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
 import { useAuthStore } from './store/authStore'
 
 function shouldShowIntro(): boolean {
   try {
+    if (new URLSearchParams(window.location.search).get('nointro') === '1') {
+      return false
+    }
     if (localStorage.getItem('sv_intro_seen') === 'true') return false
     return true
   } catch {
@@ -68,11 +72,22 @@ function AppContent() {
 
   return (
     <>
-      {showIntro && <CinematicIntro onComplete={handleIntroComplete} />}
+      {showIntro && (
+        <Suspense fallback={<div className="fixed inset-0 z-[99999] bg-[#020507]" />}>
+          <CinematicIntro onComplete={handleIntroComplete} />
+        </Suspense>
+      )}
 
       <Routes>
         {/* Public routes */}
-        <Route path="/preview" element={<Preview3D />} />
+        <Route
+          path="/preview"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-bg-deep" />}>
+              <Preview3D />
+            </Suspense>
+          }
+        />
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -84,6 +99,7 @@ function AppContent() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/stego/hide" element={<HideHub />} />
             <Route path="/stego/image" element={<ImageHide />} />
             <Route path="/stego/audio" element={<AudioHide />} />
             <Route path="/stego/video" element={<VideoHide />} />

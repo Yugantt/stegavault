@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Upload, Calculator, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { api, getApiErrorMessage } from '../lib/api'
@@ -9,7 +9,6 @@ interface Props {
 }
 
 export default function CapacityModal({ isOpen, onClose }: Props) {
-  const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [capacity, setCapacity] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -18,7 +17,6 @@ export default function CapacityModal({ isOpen, onClose }: Props) {
     const f = e.target.files?.[0]
     if (!f) return
 
-    setFile(f)
     setLoading(true)
     setError(null)
     setCapacity(null)
@@ -30,7 +28,6 @@ export default function CapacityModal({ isOpen, onClose }: Props) {
       setCapacity(res.data.max_payload_bytes)
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to analyze capacity'))
-      setFile(null)
     } finally {
       setLoading(false)
     }
@@ -124,7 +121,7 @@ export default function CapacityModal({ isOpen, onClose }: Props) {
                 <button
                   onClick={() => {
                     setCapacity(null)
-                    setFile(null)
+
                   }}
                   className="w-full py-2 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition-colors"
                 >

@@ -1,4 +1,4 @@
-﻿"""Payload wire format.
+"""Payload wire format.
 
 Layout (12-byte header + body):
     [ MAGIC (7 bytes) ][ FLAGS (1 byte) ][ LENGTH (4 bytes BE) ][ BODY (N bytes) ]
@@ -12,6 +12,7 @@ HEADER_SIZE = MAGIC_SIZE + FLAGS_SIZE + LENGTH_SIZE  # 12
 
 FLAG_ENCRYPTED = 0x01
 FLAG_COMPRESSED = 0x02
+FLAG_IMAGE = 0x04  # body is an image (used by audio/video cross-media payloads)
 
 
 def wrap(body: bytes, *, flags: int) -> bytes:

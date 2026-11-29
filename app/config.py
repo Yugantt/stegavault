@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     MAX_VIDEO_SIZE_MB: int = Field(default=100, ge=1, le=1000)
     STORAGE_DIR: str = "./storage"
 
-    CORS_ORIGINS: str = "http://localhost:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @field_validator("JWT_ALGORITHM")
     @classmethod

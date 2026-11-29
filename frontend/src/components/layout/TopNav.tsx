@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState, useRef } from 'react'
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Image as ImageIcon, Search,
   History as HistoryIcon, Settings, Users, LogOut,
@@ -9,7 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/stego/image', label: 'Hide', icon: ImageIcon },
+  { to: '/stego/hide', label: 'Hide', icon: ImageIcon },
   { to: '/stego/extract', label: 'Extract', icon: Search },
   { to: '/history', label: 'History', icon: HistoryIcon },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -19,7 +19,6 @@ export function TopNav() {
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
-  const location = useLocation()
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -29,12 +28,14 @@ export function TopNav() {
   const userMenuRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    setMobileOpen(false); setUserMenuOpen(false); setNotifOpen(false)
-  }, [location.pathname])
+  // FIX 1: Removed the useEffect that called setState directly.
+  // Instead, we close the menus on click (see NavLinks below).
 
   useEffect(() => {
-    const base = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://127.0.0.1:8618'
+    // FIX 2: Safely get the env variable without using 'any'
+    const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env
+    const base = env?.VITE_API_URL ?? 'http://127.0.0.1:8618'
+    
     let cancelled = false
     const ping = async () => {
       try {
@@ -64,12 +65,18 @@ export function TopNav() {
     navigate('/login')
   }
 
+  // Helper to close all menus when a link is clicked
+  const closeMenus = () => {
+    setMobileOpen(false)
+    setUserMenuOpen(false)
+    setNotifOpen(false)
+  }
+
   return (
     <header className="sticky top-0 z-50 bg-[#0B0F14]/80 backdrop-blur-xl border-b border-slate-800">
       <div className="max-w-[1400px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
         
-        {/* 👇 YAHAN LOGO CHANGE HUA HAI 👇 */}
-        <Link to="/dashboard" className="flex items-center gap-3 shrink-0 group">
+        <Link to="/dashboard" onClick={closeMenus} className="flex items-center gap-3 shrink-0 group">
           <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black flex items-center justify-center border border-slate-700/50 shadow-[0_0_15px_rgba(16,185,129,0.15)] group-hover:scale-105 transition-transform duration-300">
             <img 
               src="/logo.png" 
@@ -95,6 +102,7 @@ export function TopNav() {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={closeMenus}
               className={({ isActive }) =>
                 `flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   isActive
@@ -110,6 +118,7 @@ export function TopNav() {
           {user?.role === 'admin' && (
             <NavLink
               to="/admin"
+              onClick={closeMenus}
               className={({ isActive }) =>
                 `flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                   isActive ? 'text-amber-400 bg-amber-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
@@ -192,9 +201,9 @@ export function TopNav() {
                   </div>
                 </div>
                 <div className="p-1">
-                  <Link to="/settings" className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"><Settings size={14} /> Settings</Link>
+                  <Link to="/settings" onClick={closeMenus} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"><Settings size={14} /> Settings</Link>
                   {user?.role === 'admin' && (
-                    <Link to="/admin" className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"><Users size={14} /> Admin Console</Link>
+                    <Link to="/admin" onClick={closeMenus} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"><Users size={14} /> Admin Console</Link>
                   )}
                   <div className="my-1 border-t border-slate-800" />
                   <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"><LogOut size={14} /> Logout</button>
@@ -212,17 +221,17 @@ export function TopNav() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-800 bg-[#0B0F14] px-4 py-4 space-y-1">
           {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#10B981]/10 text-[#10B981]' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}>
+            <NavLink key={item.to} to={item.to} onClick={closeMenus} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#10B981]/10 text-[#10B981]' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}>
               <item.icon size={16} /> {item.label}
             </NavLink>
           ))}
           {user?.role === 'admin' && (
-            <NavLink to="/admin" onClick={() => setMobileOpen(false)} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-amber-500/10 text-amber-400' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}>
+            <NavLink to="/admin" onClick={closeMenus} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-amber-500/10 text-amber-400' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}>
               <Users size={16} /> Admin
             </NavLink>
           )}
           <div className="pt-3 mt-3 border-t border-slate-800">
-            <button onClick={() => { setMobileOpen(false); handleLogout() }} className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-bold cursor-pointer">
+            <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-bold cursor-pointer">
               <LogOut size={15} /> Logout
             </button>
           </div>

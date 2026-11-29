@@ -1,52 +1,82 @@
-﻿import tempfile
+"""Application-level service for video steganography.
+
+Wraps :class:`LSBVideoEngine` with the shared StegaVault wire format
+(``SVENC1:`` header + flags + length) and AES-GCM password protection.
+"""
+
 from pathlib import Path
-from backend.stego.lsb_video import LSBVideoEngine, MAGIC
+
+from backend.stego import payload as p
+from backend.stego.lsb_video import LSBVideoEngine
+
 
 class VideoStegoService:
     def __init__(self):
         self.engine = LSBVideoEngine()
 
-    def hide(self, cover_path: Path, secret_bytes: bytes, password: str | None, output_path: Path) -> dict:
-        payload = secret_bytes
-        flags = 0
-        
+    def capacity_bytes(self, cover_path: Path) -> int:
+        """Maximum secret size that fits, including encryption overhead."""
+        return self.engine.capacity_bytes(cover_path)
+
+    def hide(
+        self,
+        cover_path: Path,
+        secret_bytes: bytes,
+        password: str | None,
+        output_path: Path,
+        *,
+        is_image: bool = False,
+    ) -> dict:
+        flags = p.FLAG_IMAGE if is_image else 0
+        body = secret_bytes
+
         if password:
             from backend.crypto.aes_gcm import crypto
-            payload = crypto.encrypt_blob(payload, password)
-            flags |= 0x01
 
-        header = MAGIC + bytes([flags]) + len(payload).to_bytes(4, "big")
-        wire = header + payload
+            body = crypto.encrypt_blob(body, password)
+            flags |= p.FLAG_ENCRYPTED
 
+        wire = p.wrap(body, flags=flags)
         self.engine.embed(cover_path, wire, output_path)
-        return {"encrypted": bool(password), "payload_bytes": len(payload)}
+
+        return {
+            "encrypted": bool(flags & p.FLAG_ENCRYPTED),
+            "payload_bytes": len(body),
+            "flags": flags,
+        }
 
     def extract(self, stego_path: Path, password: str | None) -> dict:
-        # Read first 12 bytes (header)
-        header_bytes = self.engine.extract(stego_path, 12)
-        
-        if len(header_bytes) < 12 or header_bytes[:7] != MAGIC:
+        header = self.engine.extract(stego_path, p.HEADER_SIZE)
+
+        if len(header) < p.HEADER_SIZE or header[: p.MAGIC_SIZE] != p.MAGIC:
             raise ValueError("No hidden data found or corrupted video")
 
-        flags = header_bytes[7]
-        length = int.from_bytes(header_bytes[8:12], "big")
+        flags, length = p.parse_header(header)
 
-        if length <= 0 or length > 100_000_000: # 100MB sanity check
+        if length <= 0 or length > 100_000_000:  # 100 MB sanity check
             raise ValueError("Invalid payload length")
 
-        # Read full payload
-        all_bytes = self.engine.extract(stego_path, 12 + length)
-        body = all_bytes[12:]
+        wire = self.engine.extract(stego_path, p.HEADER_SIZE + length)
+        body = wire[p.HEADER_SIZE : p.HEADER_SIZE + length]
 
-        encrypted = bool(flags & 0x01)
+        if len(body) != length:
+            raise ValueError("Hidden payload is truncated")
+
+        encrypted = bool(flags & p.FLAG_ENCRYPTED)
 
         if encrypted:
             if not password:
                 raise ValueError("Password required")
             from backend.crypto.aes_gcm import crypto
+
             try:
                 body = crypto.decrypt_blob(body, password)
             except Exception:
-                raise ValueError("Incorrect password or corrupted data")
+                raise ValueError("Incorrect password or corrupted data") from None
 
-        return {"secret": body, "encrypted": encrypted, "compressed": False}
+        return {
+            "secret": body,
+            "encrypted": encrypted,
+            "compressed": False,
+            "flags": flags,
+        }

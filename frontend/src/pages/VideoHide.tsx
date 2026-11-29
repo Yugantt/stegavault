@@ -3,16 +3,24 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Video, Upload, FileText, Lock, CheckCircle2, AlertCircle,
   Eye, EyeOff, Download, RefreshCw, X,
-  ShieldCheck, KeyRound, ArrowLeft, Image as ImageIcon
+  ShieldCheck, KeyRound, ArrowLeft, Image as ImageIcon, ArrowRight
 } from 'lucide-react'
 import { api, getApiErrorMessage } from '../lib/api'
 import Loader from '../components/Loader'
 
-type Step = 1 | 2 | 3
+type Step = 1 | 2 | 3 | 4 | 5
 type PayloadType = 'text' | 'image'
 
 const STRENGTH_LABELS = ['Weak', 'Weak', 'Medium', 'Strong', 'Very Strong']
 const STRENGTH_COLORS = ['bg-red-500', 'bg-red-500', 'bg-amber-500', 'bg-emerald-500', 'bg-emerald-400']
+const STRENGTH_TEXT = ['text-red-500', 'text-red-500', 'text-amber-500', 'text-emerald-500', 'text-emerald-400']
+
+const STEPS = [
+  { num: 1, label: 'Operation' },
+  { num: 2, label: 'Carrier' },
+  { num: 3, label: 'Payload' },
+  { num: 4, label: 'Embed' },
+] as const
 
 function getStrength(pass: string): number {
   let score = 0
@@ -46,10 +54,18 @@ export default function VideoHide() {
 
   const strength = getStrength(password)
 
-  // Cleanup URLs on unmount or when results change
+  // Cleanup URLs
   useEffect(() => {
     return () => { results.forEach((r) => URL.revokeObjectURL(r.url)) }
   }, [results])
+
+  // Auto-skip step 1 for Video since it's the only option here
+  useEffect(() => {
+    if (step === 1) {
+      const timer = setTimeout(() => setStep(2), 100)
+      return () => clearTimeout(timer)
+    }
+  }, [step])
 
   const handleCarrierUpload = async (file: File) => {
     setError(null)
@@ -62,7 +78,7 @@ export default function VideoHide() {
       formData.append('cover', file)
       const res = await api.post('/stego/capacity/video', formData)
       setCapacity(res.data.max_payload_bytes)
-      setStep(2)
+      setStep(3)
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to analyze video capacity'))
       setCarrier(null)
@@ -79,7 +95,7 @@ export default function VideoHide() {
     setLoading(true)
     
     const newResults: { url: string; name: string; isEncrypted: boolean }[] = []
-    const createdUrls: string[] = [] // Tracker to prevent memory leaks on partial failure
+    const createdUrls: string[] = []
 
     try {
       const makeRequest = async (withPassword: boolean) => {
@@ -96,7 +112,6 @@ export default function VideoHide() {
         
         const res = await api.post('/stego/hide/video', formData, { responseType: 'blob' })
         
-        // Backend always returns uncompressed AVI for video
         const baseName = carrier.name.replace(/\.[^/.]+$/, "")
         const outName = withPassword ? `secure_${baseName}.avi` : `raw_${baseName}.avi`
         
@@ -106,14 +121,15 @@ export default function VideoHide() {
         return { url, name: outName, isEncrypted: withPassword }
       }
 
+      // FIX: Only make ONE request based on the usePassword boolean
       if (usePassword) {
-        const [secure, raw] = await Promise.all([makeRequest(true), makeRequest(false)])
-        newResults.push(secure, raw)
+        newResults.push(await makeRequest(true))
       } else {
         newResults.push(await makeRequest(false))
       }
+      
       setResults(newResults)
-      setStep(3)
+      setStep(5)
     } catch (err) {
       createdUrls.forEach(URL.revokeObjectURL)
       setError(getApiErrorMessage(err, 'Embedding failed.'))
@@ -133,14 +149,19 @@ export default function VideoHide() {
     setError(null)
   }
 
+  const textBytes = new TextEncoder().encode(secretText).length
+  const payloadBytes = payloadType === 'text' ? textBytes : secretImage?.size ?? 0
+  
   const isPayloadValid = payloadType === 'text' ? secretText.trim().length > 0 : secretImage !== null
+  const isCapacityOk = payloadBytes > 0 && payloadBytes <= capacity // FIX: Added capacity check
   const isPasswordValid = !usePassword || (password.length >= 8 && password === confirmPassword)
-  const canEmbed = isPayloadValid && isPasswordValid && !loading
+  const canEmbed = isPayloadValid && isCapacityOk && isPasswordValid && !loading
 
   return (
     <div className="max-w-[1200px] mx-auto space-y-6 pb-20 selection:bg-emerald-500 selection:text-black">
       <Loader show={loading} title={loaderTitle} subtitle={loaderSubtitle} />
 
+      {/* HERO */}
       <div className="rounded-2xl bg-[#131920] border border-slate-800 p-6 md:p-8 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 mb-2">
@@ -162,10 +183,61 @@ export default function VideoHide() {
         </div>
       )}
 
+      {/* STEPS INDICATOR */}
+      <div className="flex bg-[#131920] border border-slate-800 rounded-2xl p-2">
+        {STEPS.map((s, i) => (
+          <div key={s.num} className="flex-1 flex items-center">
+            <button
+              type="button"
+              onClick={() => { if (s.num < step && s.num !== 1) setStep(s.num as Step) }}
+              disabled={s.num >= step || s.num === 1}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl w-full text-left transition-all ${
+                step === s.num
+                  ? 'bg-[#0B0F14] border border-slate-700'
+                  : s.num < step
+                  ? 'hover:bg-[#0B0F14] cursor-pointer'
+                  : 'cursor-not-allowed'
+              }`}
+            >
+              <div
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                  step > s.num
+                    ? 'bg-[#10B981] text-black'
+                    : step === s.num
+                    ? 'bg-[#10B981]/20 text-[#10B981]'
+                    : 'bg-slate-800 text-slate-500'
+                }`}
+              >
+                {step > s.num ? <CheckCircle2 size={12} /> : s.num}
+              </div>
+              <span
+                className={`text-xs font-bold ${
+                  step >= s.num ? 'text-white' : 'text-slate-500'
+                } hidden sm:block`}
+              >
+                {s.label}
+              </span>
+            </button>
+            {i < STEPS.length - 1 && <div className="w-full h-px bg-slate-800 mx-2" />}
+          </div>
+        ))}
+      </div>
+
       <AnimatePresence mode="wait">
-        {step === 1 && (
-          <motion.div key="s1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <h2 className="text-lg font-bold text-white">Upload Video File</h2>
+        {/* STEP 2: CARRIER */}
+        {step === 2 && (
+          <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white">Upload Carrier File</h2>
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-1"
+              >
+                <ArrowLeft size={12} /> Back to Operation
+              </button>
+            </div>
+
             {!carrier ? (
               <div 
                 onClick={() => document.getElementById('v-in')?.click()} 
@@ -177,7 +249,7 @@ export default function VideoHide() {
                 <Upload size={32} className="text-[#10B981] mb-3" />
                 <p className="text-sm font-bold text-white">Drag & Drop your MP4 or AVI file</p>
                 <p className="text-xs text-slate-500 mt-1">or click to browse</p>
-                <p className="text-[10px] text-amber-500 mt-4">Note: Output will be uncompressed AVI to preserve data</p>
+                <p className="text-[10px] text-amber-500 mt-4">Note: Output will be a lossless AVI to preserve the hidden data</p>
               </div>
             ) : (
               <div className="p-4 rounded-2xl bg-[#131920] border border-[#10B981]/50 flex items-center gap-4">
@@ -192,11 +264,12 @@ export default function VideoHide() {
           </motion.div>
         )}
 
-        {step === 2 && (
-          <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+        {/* STEP 3: PAYLOAD */}
+        {step === 3 && (
+          <motion.div key="s3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-white">Add Secret Payload</h2>
-              <button type="button" onClick={() => { setStep(1); setCarrier(null); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 flex items-center gap-1"><ArrowLeft size={12} /> Back</button>
+              <button type="button" onClick={() => { setStep(2); setCarrier(null); }} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 flex items-center gap-1"><ArrowLeft size={12} /> Back to Carrier</button>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
@@ -209,7 +282,7 @@ export default function VideoHide() {
                 {payloadType === 'text' ? (
                   <>
                     <textarea rows={5} value={secretText} onChange={(e) => setSecretText(e.target.value)} placeholder="Type your secret message here..." className="w-full bg-[#0B0F14] border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:border-[#10B981] outline-none resize-none" />
-                    <p className={`text-[10px] ${new TextEncoder().encode(secretText).length > capacity ? 'text-red-400' : 'text-slate-500'}`}>{new TextEncoder().encode(secretText).length} / {capacity} bytes</p>
+                    <p className={`text-[10px] ${textBytes > capacity ? 'text-red-400' : 'text-slate-500'}`}>{textBytes} / {capacity} bytes</p>
                   </>
                 ) : (
                   <div className="border-2 border-dashed border-slate-700 bg-[#0B0F14] rounded-xl p-6 text-center cursor-pointer hover:border-[#10B981]/50" onClick={() => document.getElementById('p-in')?.click()}>
@@ -238,7 +311,7 @@ export default function VideoHide() {
                     <div className="flex gap-1 h-1 rounded-full overflow-hidden">
                       {[0, 1, 2, 3].map((i) => <div key={i} className={`flex-1 ${i < strength ? STRENGTH_COLORS[strength] : 'bg-slate-800'}`} />)}
                     </div>
-                    <p className={`text-[10px] font-bold ${STRENGTH_COLORS[strength].replace('bg-', 'text-')}`}>{STRENGTH_LABELS[strength]}</p>
+                    <p className={`text-[10px] font-bold ${STRENGTH_TEXT[strength]}`}>{STRENGTH_LABELS[strength]}</p>
                   </div>
                 ) : (
                   <p className="text-[10px] text-amber-500 bg-amber-500/10 p-2 rounded border border-amber-500/20">No encryption. Data will be visible.</p>
@@ -246,18 +319,54 @@ export default function VideoHide() {
               </div>
             </div>
 
-            <button type="button" onClick={handleEmbed} disabled={!canEmbed} className="w-full py-3 rounded-xl bg-[#10B981] text-black font-bold text-sm hover:bg-emerald-400 disabled:opacity-50 flex items-center justify-center gap-2">
-              <ShieldCheck size={16} /> Encrypt & Embed in Video
+            <button type="button" onClick={() => setStep(4)} disabled={!canEmbed} className="w-full py-3 rounded-xl bg-[#10B981] text-black font-bold text-sm hover:bg-emerald-400 disabled:opacity-50 flex items-center justify-center gap-2">
+              Continue to Review <ArrowRight size={14} />
             </button>
           </motion.div>
         )}
 
-        {step === 3 && (
-          <motion.div key="s3" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
+        {/* STEP 4: EMBED */}
+        {step === 4 && (
+          <motion.div key="s4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white">Review & Embed</h2>
+              <button type="button" onClick={() => setStep(3)} className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700 flex items-center gap-1"><ArrowLeft size={12} /> Back to Payload</button>
+            </div>
+
+            <div className="rounded-2xl bg-[#131920] border border-slate-800 p-5 space-y-3 text-xs">
+              <div className="flex justify-between border-b border-slate-800 pb-2">
+                <span className="text-slate-400">Operation</span>
+                <span className="text-white font-bold capitalize">Video Hide</span>
+              </div>
+              <div className="flex justify-between border-b border-slate-800 pb-2">
+                <span className="text-slate-400">Carrier</span>
+                <span className="text-white font-mono">{carrier?.name}</span>
+              </div>
+              <div className="flex justify-between border-b border-slate-800 pb-2">
+                <span className="text-slate-400">Payload</span>
+                <span className="text-white font-bold capitalize">{payloadType}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Encryption</span>
+                <span className={usePassword ? 'text-[#10B981] font-bold' : 'text-amber-500 font-bold'}>
+                  {usePassword ? 'Enabled' : 'Disabled'}
+                </span>
+              </div>
+            </div>
+
+            <button type="button" onClick={handleEmbed} disabled={loading} className="w-full py-4 rounded-xl bg-[#10B981] text-black font-extrabold text-base hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)] flex items-center justify-center gap-2">
+              {loading ? <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" /> : <><ShieldCheck size={18} /> {usePassword ? 'ENCRYPT & HIDE SECRET' : 'HIDE SECRET'}</>}
+            </button>
+          </motion.div>
+        )}
+
+        {/* STEP 5: RESULT */}
+        {step === 5 && (
+          <motion.div key="s5" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
             <div className="text-center py-4">
               <CheckCircle2 size={48} className="text-[#10B981] mx-auto mb-3" />
               <h2 className="text-xl font-bold text-white">Secret Embedded Successfully</h2>
-              <p className="text-xs text-slate-400">Your video file is ready (AVI format).</p>
+              <p className="text-xs text-slate-400">Your video file is ready (lossless AVI format).</p>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               {results.map((res, i) => (

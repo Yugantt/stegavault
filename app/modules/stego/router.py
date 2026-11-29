@@ -1,5 +1,7 @@
-﻿import asyncio
+import asyncio
+import logging
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, HTTPException
@@ -10,16 +12,49 @@ from app.database import get_db
 from app.modules.auth.deps import get_current_user
 from app.modules.auth.models import User
 from app.modules.history.service import log_operation
+from backend.stego import payload as stego_payload
+from backend.stego.exceptions import CapacityExceededError
+
+# Image Imports
 from backend.media.image.validator import validate_image
 from backend.stego.capacity import image_capacity_bytes
 from backend.stego.service import StegoService
+
+# Audio Imports
 from backend.media.audio.validator import validate_audio
 from backend.stego.audio_service import AudioStegoService
 
+# Video Imports
+from backend.media.video.validator import validate_video
+from backend.stego.video_service import VideoStegoService
+
 router = APIRouter(prefix="/stego", tags=["stego"])
+
+logger = logging.getLogger(__name__)
 
 _stego_service: StegoService | None = None
 _audio_service = AudioStegoService()
+_video_service = VideoStegoService()
+
+
+async def _log_video_failure(
+    db: AsyncSession,
+    user: User,
+    action: str,
+    filename: str,
+    file_size: int | None = None,
+) -> None:
+    """Best-effort audit log; never mask the original video error."""
+    with suppress(Exception):
+        await log_operation(
+            db,
+            user_id=user.id,
+            module="video",
+            action=action,
+            filename=filename,
+            file_size=file_size,
+            status="failed",
+        )
 
 def set_stego_service(svc: StegoService) -> None:
     global _stego_service
@@ -31,7 +66,7 @@ def get_stego_service() -> StegoService:
     return _stego_service
 
 # ============================================================
-# IMAGE ENDPOINTS (Unchanged)
+# IMAGE ENDPOINTS
 # ============================================================
 @router.post("/capacity")
 async def capacity(cover: UploadFile = File(...), _: User = Depends(get_current_user)):
@@ -78,8 +113,9 @@ async def extract(stego: UploadFile = File(...), password: str | None = Form(Non
     await log_operation(db, user_id=current.id, module="image", action="extract", filename=filename, message_length=len(result["secret"]), file_size=len(file_bytes))
     return {"secret": result["secret"].decode("utf-8", errors="replace"), "encrypted": result["encrypted"], "compressed": result["compressed"], "bytes": len(result["secret"])}
 
+
 # ============================================================
-# AUDIO ENDPOINTS (Updated for Image Payload Support)
+# AUDIO ENDPOINTS
 # ============================================================
 @router.post("/capacity/audio")
 async def capacity_audio(cover: UploadFile = File(...), current_user: User = Depends(get_current_user)):
@@ -109,11 +145,8 @@ async def hide_audio(
         raise HTTPException(status_code=400, detail=str(e))
 
     payload = b""
-    flags = 0
-    
     if secret_image:
         payload = await secret_image.read()
-        flags |= 0x02 # Image Flag
     elif secret:
         payload = secret.encode("utf-8")
     else:
@@ -161,11 +194,10 @@ async def extract_audio(
             raise HTTPException(status_code=400, detail=str(e))
 
     body = result["secret"]
-    flags = result.get("flags", 0) # Fallback if not returned
+    flags = result.get("flags", 0)
 
     await log_operation(db, user_id=current.id, module="audio", action="extract", filename=filename, message_length=len(body), file_size=len(content))
 
-    # Check if the payload was an image
     if flags & 0x02:
         return Response(content=body, media_type="application/octet-stream")
     
@@ -173,21 +205,12 @@ async def extract_audio(
         secret_text = body.decode("utf-8")
         return {"secret": secret_text, "encrypted": result["encrypted"], "compressed": result["compressed"], "bytes": len(body)}
     except UnicodeDecodeError:
-         # Fallback for binary if flags were somehow lost
          return Response(content=body, media_type="application/octet-stream")
 
-# ============================================================
-# VIDEO ENDPOINTS (MP4/AVI to uncompressed AVI)
-# ============================================================
-from backend.media.video.validator import validate_video
-from backend.stego.video_service import VideoStegoService
-import cv2
-import tempfile
-from pathlib import Path
-import asyncio
 
-_video_service = VideoStegoService()
-
+# ============================================================
+# VIDEO ENDPOINTS
+# ============================================================
 @router.post("/capacity/video")
 async def capacity_video(
     cover: UploadFile = File(...),
@@ -199,15 +222,19 @@ async def capacity_video(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "temp_video"
-        p.write_bytes(validated.data)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        cover_path = Path(tmp) / f"cover{validated.ext}"
+        cover_path.write_bytes(validated.data)
         try:
-            cap = await asyncio.to_thread(_video_service.engine.capacity_bytes, p)
-        except Exception as e:
+            cap = await asyncio.to_thread(_video_service.capacity_bytes, cover_path)
+        except ValueError as e:
             raise HTTPException(status_code=400, detail=f"Failed to analyze video: {e}")
+        except Exception:
+            logger.exception("Video capacity analysis failed for %s", cover.filename)
+            raise HTTPException(status_code=500, detail="Failed to analyze video.")
 
     return {"max_payload_bytes": cap}
+
 
 @router.post("/hide/video")
 async def hide_video(
@@ -220,42 +247,78 @@ async def hide_video(
 ):
     filename = cover.filename or "video.mp4"
     content = await cover.read()
-    
+
     try:
         validated = validate_video(content, filename)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    payload = b""
+    is_image = False
     if secret_image:
         payload = await secret_image.read()
+        is_image = True
     elif secret:
         payload = secret.encode("utf-8")
     else:
         raise HTTPException(status_code=400, detail="Secret text or image is required")
 
-    with tempfile.TemporaryDirectory() as tmp:
+    if not payload:
+        raise HTTPException(status_code=400, detail="Secret payload is empty")
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         cover_path = Path(tmp) / f"cover{validated.ext}"
-        output_path = Path(tmp) / "stego.avi" # Force AVI output
+        output_path = Path(tmp) / "stego.avi"
         cover_path.write_bytes(validated.data)
 
         try:
             result = await asyncio.to_thread(
-                _video_service.hide, cover_path, payload, password, output_path
+                _video_service.hide,
+                cover_path,
+                payload,
+                password,
+                output_path,
+                is_image=is_image,
             )
             stego_bytes = output_path.read_bytes()
-        except Exception as e:
-            await log_operation(db, user_id=current.id, module="video", action="hide", filename=filename, status="failed")
+        except CapacityExceededError as e:
+            await _log_video_failure(db, current, "hide", filename)
+            raise HTTPException(status_code=413, detail=str(e))
+        except ValueError as e:
+            await _log_video_failure(db, current, "hide", filename)
             raise HTTPException(status_code=400, detail=str(e))
+        except Exception:
+            logger.exception("Video hide failed for %s", filename)
+            await _log_video_failure(db, current, "hide", filename)
+            raise HTTPException(
+                status_code=500, detail="Video embedding failed unexpectedly."
+            )
 
     out_name = f"stego_{Path(filename).stem}.avi"
-    await log_operation(db, user_id=current.id, module="video", action="hide", filename=filename, output_filename=out_name, message_length=len(payload), file_size=len(stego_bytes))
+    try:
+        await log_operation(
+            db,
+            user_id=current.id,
+            module="video",
+            action="hide",
+            filename=filename,
+            output_filename=out_name,
+            message_length=len(payload),
+            file_size=len(stego_bytes),
+        )
+    except Exception:
+        # The stego file was produced successfully; do not fail the request
+        # because the audit row could not be written.
+        logger.exception("Failed to record video hide history for %s", filename)
 
     return Response(
         content=stego_bytes,
         media_type="video/x-msvideo",
-        headers={"Content-Disposition": f'attachment; filename="{out_name}"', "X-StegaVault-Encrypted": str(result["encrypted"]).lower()},
+        headers={
+            "Content-Disposition": f'attachment; filename="{out_name}"',
+            "X-StegaVault-Encrypted": str(result["encrypted"]).lower(),
+        },
     )
+
 
 @router.post("/extract/video")
 async def extract_video(
@@ -266,26 +329,55 @@ async def extract_video(
 ):
     filename = stego_file.filename or "video.avi"
     content = await stego_file.read()
-    
+
     try:
         validated = validate_video(content, filename)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         stego_path = Path(tmp) / f"stego{validated.ext}"
         stego_path.write_bytes(validated.data)
         try:
-            result = await asyncio.to_thread(_video_service.extract, stego_path, password)
+            result = await asyncio.to_thread(
+                _video_service.extract, stego_path, password
+            )
         except ValueError as e:
-            await log_operation(db, user_id=current.id, module="video", action="extract", filename=filename, file_size=len(content), status="failed")
+            await _log_video_failure(db, current, "extract", filename, len(content))
             raise HTTPException(status_code=400, detail=str(e))
+        except Exception:
+            logger.exception("Video extract failed for %s", filename)
+            await _log_video_failure(db, current, "extract", filename, len(content))
+            raise HTTPException(
+                status_code=500, detail="Video extraction failed unexpectedly."
+            )
 
     body = result["secret"]
+    flags = result.get("flags", 0)
+
+    try:
+        await log_operation(
+            db,
+            user_id=current.id,
+            module="video",
+            action="extract",
+            filename=filename,
+            message_length=len(body),
+            file_size=len(content),
+        )
+    except Exception:
+        logger.exception("Failed to record video extract history for %s", filename)
+
+    if flags & stego_payload.FLAG_IMAGE:
+        return Response(content=body, media_type="application/octet-stream")
+
     try:
         secret_text = body.decode("utf-8")
-        await log_operation(db, user_id=current.id, module="video", action="extract", filename=filename, message_length=len(body), file_size=len(content))
-        return {"secret": secret_text, "encrypted": result["encrypted"], "compressed": False, "bytes": len(body)}
+        return {
+            "secret": secret_text,
+            "encrypted": result["encrypted"],
+            "compressed": False,
+            "bytes": len(body),
+        }
     except UnicodeDecodeError:
-        await log_operation(db, user_id=current.id, module="video", action="extract", filename=filename, message_length=len(body), file_size=len(content))
         return Response(content=body, media_type="application/octet-stream")

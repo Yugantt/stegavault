@@ -1,0 +1,824 @@
+{
+  "session_id": "",
+  "started": "",
+  "files_read": {
+    ".gitignore": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:27:47.624Z"
+    },
+    "frontend/src/pages/ImageExtract.tsx": {
+      "count": 2,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:27:55.797Z"
+    },
+    "backend/stego/video_service.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:30:16.799Z"
+    },
+    "backend/stego/payload.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:30:16.825Z"
+    },
+    "backend/stego/lsb_video.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:31:39.022Z"
+    },
+    "package.json": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:37.736Z"
+    },
+    "frontend/package.json": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:37.767Z"
+    },
+    "frontend/src/App.tsx": {
+      "count": 4,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:37.791Z"
+    },
+    "frontend/src/main.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:37.808Z"
+    },
+    "C:/Users/YUGANT/.dsh/profiles/desktop/node_modules/dsh-design-studio/skills/ui-design/SKILL.md": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:42.376Z"
+    },
+    "frontend/src/pages/Landing.tsx": {
+      "count": 6,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:42.405Z"
+    },
+    "frontend/src/index.css": {
+      "count": 2,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:42.426Z"
+    },
+    "frontend/src/components/layout/TopNav.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:44:52.718Z"
+    },
+    "frontend/src/pages/ComingSoon.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:00.956Z"
+    },
+    "frontend/src/components/CinematicIntro.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:00.977Z"
+    },
+    "frontend/src/pages/Preview3D.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:00.995Z"
+    },
+    "frontend/src/components/three/Scene.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:01.015Z"
+    },
+    "frontend/index.html": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:25.500Z"
+    },
+    "frontend/src/components/layout/ProtectedRoute.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:25.517Z"
+    },
+    "frontend/public/logo.png": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:25.530Z"
+    },
+    "frontend/src/components/ui/BinaryRain.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:37.209Z"
+    },
+    "frontend/src/components/ui/GlassCard.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:37.228Z"
+    },
+    "backend/media/audio/validator.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:46.967Z"
+    },
+    "frontend/src/pages/AudioHide.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:45:46.987Z"
+    },
+    "frontend/vite.config.ts": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:47:26.905Z"
+    },
+    "frontend/src/components/layout/AppLayout.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:47:26.917Z"
+    },
+    "frontend/src/store/authStore.ts": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:47:26.930Z"
+    },
+    "app/modules/history/models.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:48:24.038Z"
+    },
+    "app/modules/history/service.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:48:24.058Z"
+    },
+    "backend/stego/capacity.py": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:48:24.082Z"
+    },
+    "frontend/tsconfig.app.json": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:51:43.083Z"
+    },
+    "frontend/tsconfig.json": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:51:43.105Z"
+    },
+    "frontend/src/components/CapacityModal.tsx": {
+      "count": 2,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:55:24.144Z"
+    },
+    "C:/Users/YUGANT/AppData/Local/Temp/dsh-spill-4avm9w/session-40daa8675f1e/cc5cb285cc48-check_design.txt": {
+      "count": 3,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:58:16.586Z"
+    },
+    "C:/Users/YUGANT/AppData/Local/Temp/dsh-spill-4avm9w/session-40daa8675f1e/efd568293d2b-check_design.txt": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:59:30.501Z"
+    },
+    "frontend/src/components/landing/RevealSection.tsx": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T18:59:35.528Z"
+    },
+    "frontend/src/styles/landing.css": {
+      "count": 6,
+      "tokens": 0,
+      "first_read": "2026-11-07T19:01:06.221Z"
+    },
+    "frontend/public/favicon.svg": {
+      "count": 1,
+      "tokens": 0,
+      "first_read": "2026-11-07T19:27:50.628Z"
+    },
+    "C:/Users/YUGANT/AppData/Local/Temp/dsh-spill-4avm9w/session-40daa8675f1e/1863d28a606e-pwsh.txt": {
+      "count": 3,
+      "tokens": 0,
+      "first_read": "2026-11-07T19:44:50.679Z"
+    },
+    "frontend/src/components/three/landing/HeroScene.tsx": {
+      "count": 5,
+      "tokens": 0,
+      "first_read": "2026-11-07T19:46:07.722Z"
+    }
+  },
+  "files_written": [
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:28:07.802Z"
+    },
+    {
+      "file": "tests/_tmp_work/.gitkeep",
+      "at": "2026-11-07T18:29:45.706Z"
+    },
+    {
+      "file": "tests/_run_sandbox.py",
+      "at": "2026-11-07T18:29:45.786Z"
+    },
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:30:48.079Z"
+    },
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:30:51.731Z"
+    },
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:30:54.465Z"
+    },
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:31:04.195Z"
+    },
+    {
+      "file": "backend/stego/lsb_video.py",
+      "at": "2026-11-07T18:31:08.642Z"
+    },
+    {
+      "file": "app/modules/stego/router.py",
+      "at": "2026-11-07T18:31:14.748Z"
+    },
+    {
+      "file": "app/modules/stego/router.py",
+      "at": "2026-11-07T18:31:17.717Z"
+    },
+    {
+      "file": "tests/_tmp_work/.gitkeep",
+      "at": "2026-11-07T18:31:22.695Z"
+    },
+    {
+      "file": "tests/_run_sandbox.py",
+      "at": "2026-11-07T18:31:22.757Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:50:32.888Z"
+    },
+    {
+      "file": "frontend/src/components/landing/hooks.ts",
+      "at": "2026-11-07T18:50:40.168Z"
+    },
+    {
+      "file": "frontend/src/components/landing/VaultMark.tsx",
+      "at": "2026-11-07T18:50:40.222Z"
+    },
+    {
+      "file": "frontend/src/components/landing/primitives.tsx",
+      "at": "2026-11-07T18:50:40.264Z"
+    },
+    {
+      "file": "frontend/src/components/landing/LandingNav.tsx",
+      "at": "2026-11-07T18:50:52.740Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T18:51:22.115Z"
+    },
+    {
+      "file": "frontend/src/components/landing/HeroSection.tsx",
+      "at": "2026-11-07T18:51:38.143Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:14.554Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:27.710Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:27.783Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:27.826Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:27.872Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T18:52:27.918Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealSection.tsx",
+      "at": "2026-11-07T18:52:34.321Z"
+    },
+    {
+      "file": "frontend/src/components/landing/HowItWorksSection.tsx",
+      "at": "2026-11-07T18:52:43.728Z"
+    },
+    {
+      "file": "frontend/src/components/landing/MediaDimensionsSection.tsx",
+      "at": "2026-11-07T18:53:01.747Z"
+    },
+    {
+      "file": "frontend/src/components/landing/MediaDimensionsSection.tsx",
+      "at": "2026-11-07T18:53:05.833Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/ShieldScene.tsx",
+      "at": "2026-11-07T18:53:21.971Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T18:53:36.394Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T18:53:40.531Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T18:53:43.942Z"
+    },
+    {
+      "file": "frontend/src/components/landing/AboutSection.tsx",
+      "at": "2026-11-07T18:54:00.553Z"
+    },
+    {
+      "file": "frontend/src/components/landing/FinalCTASection.tsx",
+      "at": "2026-11-07T18:54:07.976Z"
+    },
+    {
+      "file": "frontend/src/components/landing/LegalDialog.tsx",
+      "at": "2026-11-07T18:54:19.766Z"
+    },
+    {
+      "file": "frontend/src/components/landing/LandingFooter.tsx",
+      "at": "2026-11-07T18:54:27.067Z"
+    },
+    {
+      "file": "frontend/src/pages/Landing.tsx",
+      "at": "2026-11-07T18:54:32.995Z"
+    },
+    {
+      "file": "frontend/src/App.tsx",
+      "at": "2026-11-07T18:54:38.538Z"
+    },
+    {
+      "file": "frontend/src/App.tsx",
+      "at": "2026-11-07T18:55:00.818Z"
+    },
+    {
+      "file": "frontend/src/components/landing/AboutSection.tsx",
+      "at": "2026-11-07T18:55:33.829Z"
+    },
+    {
+      "file": "frontend/src/components/landing/AboutSection.tsx",
+      "at": "2026-11-07T18:55:33.894Z"
+    },
+    {
+      "file": "frontend/src/components/landing/LandingFooter.tsx",
+      "at": "2026-11-07T18:55:33.938Z"
+    },
+    {
+      "file": "frontend/src/components/landing/LandingFooter.tsx",
+      "at": "2026-11-07T18:55:33.985Z"
+    },
+    {
+      "file": "frontend/src/components/CapacityModal.tsx",
+      "at": "2026-11-07T18:55:38.022Z"
+    },
+    {
+      "file": "frontend/src/components/CapacityModal.tsx",
+      "at": "2026-11-07T18:55:38.065Z"
+    },
+    {
+      "file": "frontend/src/components/CapacityModal.tsx",
+      "at": "2026-11-07T18:55:38.105Z"
+    },
+    {
+      "file": "frontend/src/components/CapacityModal.tsx",
+      "at": "2026-11-07T18:56:03.173Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.500Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.551Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.598Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.651Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.696Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.742Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:47.795Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:57.915Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:57.961Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.006Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.046Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.089Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.132Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.188Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.234Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:58:58.276Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.433Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.489Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.538Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.594Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.643Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.686Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.731Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.771Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:08.819Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealSection.tsx",
+      "at": "2026-11-07T18:59:14.464Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealSection.tsx",
+      "at": "2026-11-07T18:59:14.502Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:57.816Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:57.870Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:57.916Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:57.970Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:58.016Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:58.066Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:58.123Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:58.172Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T18:59:58.238Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealSection.tsx",
+      "at": "2026-11-07T19:00:07.645Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:00:38.410Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:00:38.483Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:00:38.528Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:00:38.584Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:01:15.646Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:01:15.717Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:01:15.772Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:01:28.880Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:01:54.853Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:13:32.742Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:13:32.759Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:13:32.816Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/ShieldScene.tsx",
+      "at": "2026-11-07T19:13:32.861Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/ShieldScene.tsx",
+      "at": "2026-11-07T19:13:32.913Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:13:45.458Z"
+    },
+    {
+      "file": "frontend/src/components/landing/HeroSection.tsx",
+      "at": "2026-11-07T19:13:54.598Z"
+    },
+    {
+      "file": "frontend/src/components/landing/HeroSection.tsx",
+      "at": "2026-11-07T19:13:54.658Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T19:14:06.278Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T19:14:06.337Z"
+    },
+    {
+      "file": "frontend/src/components/landing/SecuritySection.tsx",
+      "at": "2026-11-07T19:14:06.394Z"
+    },
+    {
+      "file": "frontend/src/components/landing/HeroSection.tsx",
+      "at": "2026-11-07T19:16:06.807Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:16:06.882Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:16:06.946Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:16:16.974Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:16:17.058Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:16:44.691Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:16:44.714Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:01.945Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.061Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.161Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.299Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.419Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.512Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealCanvas.tsx",
+      "at": "2026-11-07T19:19:02.728Z"
+    },
+    {
+      "file": "frontend/src/components/landing/RevealSection.tsx",
+      "at": "2026-11-07T19:19:21.586Z"
+    },
+    {
+      "file": "_tmp_og.py",
+      "at": "2026-11-07T19:19:43.894Z"
+    },
+    {
+      "file": "frontend/index.html",
+      "at": "2026-11-07T19:20:41.387Z"
+    },
+    {
+      "file": "frontend/src/components/landing/FinalCTASection.tsx",
+      "at": "2026-11-07T19:20:52.886Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:20:52.947Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:20:52.999Z"
+    },
+    {
+      "file": "frontend/src/components/landing/hooks.ts",
+      "at": "2026-11-07T19:22:45.445Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:27:42.390Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:27:42.561Z"
+    },
+    {
+      "file": "frontend/index.html",
+      "at": "2026-11-07T19:27:57.701Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:28:39.698Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:28:39.866Z"
+    },
+    {
+      "file": "frontend/src/styles/landing.css",
+      "at": "2026-11-07T19:28:40.015Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:28:50.212Z"
+    },
+    {
+      "file": "_tmp_material.py",
+      "at": "2026-11-07T19:28:59.349Z"
+    },
+    {
+      "file": "_tmp_dispose.py",
+      "at": "2026-11-07T19:29:15.159Z"
+    },
+    {
+      "file": "_tmp_lazy.py",
+      "at": "2026-11-07T19:32:53.714Z"
+    },
+    {
+      "file": "_tmp_preview.py",
+      "at": "2026-11-07T19:33:48.220Z"
+    },
+    {
+      "file": "_tmp_revert_hero.py",
+      "at": "2026-11-07T19:36:21.234Z"
+    },
+    {
+      "file": "_tmp_hero_always.py",
+      "at": "2026-11-07T19:38:16.441Z"
+    },
+    {
+      "file": "_tmp_lintfix.py",
+      "at": "2026-11-07T19:45:34.149Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:46:16.448Z"
+    },
+    {
+      "file": "frontend/src/components/three/landing/HeroScene.tsx",
+      "at": "2026-11-07T19:46:16.548Z"
+    },
+    {
+      "file": "_tmp_refactor.py",
+      "at": "2026-11-07T19:47:28.408Z"
+    },
+    {
+      "file": "frontend/src/components/landing/hooks.ts",
+      "at": "2026-11-07T19:53:43.960Z"
+    }
+  ],
+  "edit_counts": {
+    "backend/stego/lsb_video.py": 6,
+    "tests/_tmp_work/.gitkeep": 2,
+    "tests/_run_sandbox.py": 2,
+    "app/modules/stego/router.py": 2,
+    "frontend/src/styles/landing.css": 55,
+    "frontend/src/components/landing/hooks.ts": 3,
+    "frontend/src/components/landing/VaultMark.tsx": 1,
+    "frontend/src/components/landing/primitives.tsx": 1,
+    "frontend/src/components/landing/LandingNav.tsx": 1,
+    "frontend/src/components/three/landing/HeroScene.tsx": 10,
+    "frontend/src/components/landing/HeroSection.tsx": 4,
+    "frontend/src/components/landing/RevealCanvas.tsx": 13,
+    "frontend/src/components/landing/RevealSection.tsx": 5,
+    "frontend/src/components/landing/HowItWorksSection.tsx": 1,
+    "frontend/src/components/landing/MediaDimensionsSection.tsx": 2,
+    "frontend/src/components/three/landing/ShieldScene.tsx": 3,
+    "frontend/src/components/landing/SecuritySection.tsx": 6,
+    "frontend/src/components/landing/AboutSection.tsx": 3,
+    "frontend/src/components/landing/FinalCTASection.tsx": 2,
+    "frontend/src/components/landing/LegalDialog.tsx": 1,
+    "frontend/src/components/landing/LandingFooter.tsx": 3,
+    "frontend/src/pages/Landing.tsx": 1,
+    "frontend/src/App.tsx": 2,
+    "frontend/src/components/CapacityModal.tsx": 4,
+    "_tmp_og.py": 1,
+    "frontend/index.html": 2,
+    "_tmp_material.py": 1,
+    "_tmp_dispose.py": 1,
+    "_tmp_lazy.py": 1,
+    "_tmp_preview.py": 1,
+    "_tmp_revert_hero.py": 1,
+    "_tmp_hero_always.py": 1,
+    "_tmp_lintfix.py": 1,
+    "_tmp_refactor.py": 1
+  },
+  "anatomy_hits": 0,
+  "anatomy_misses": 40,
+  "repeated_reads_warned": 24,
+  "cerebrum_warnings": 0
+}

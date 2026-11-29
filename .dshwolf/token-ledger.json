@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lifetime": {
+    "total_sessions": 2
+  },
+  "sessions": [
+    {
+      "session_id": "session-e25f03df-9f86-4120-8707-782a756eefb2",
+      "agent": "deepseek-flash",
+      "measured_tokens": 428768,
+      "at": "2026-11-28T17:29:15.368Z"
+    },
+    {
+      "session_id": "session-e9dff6b6-b45c-44dd-9201-90b577185a16",
+      "agent": "deepseek-flash",
+      "measured_tokens": 12759,
+      "at": "2026-11-28T17:35:08.876Z"
+    }
+  ]
+}
